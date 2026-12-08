@@ -26,10 +26,19 @@ curl -X POST http://localhost:8000/predict \
   -H "Content-Type: application/json" \
   -d '{"Pclass": 3, "Sex": "male", "Age": 25, "SibSp": 0, "Parch": 0, "Fare": 8.05, "Embarked": "S"}'
 ```
-Response fields: `survived` (0/1), `survival_probability`, `prediction_confidence` (High/Medium/Low) and `passenger_profile`.
+```json
+{
+  "survived": 0,
+  "survival_probability": 0.076,
+  "prediction_confidence": "High",
+  "passenger_profile": {"class": "Class 3", "gender": "male", "age_group": "Adult", "family_size": 1,
+                        "traveling_alone": true, "fare_level": "Low", "embarkation_port": "Southampton"}
+}
+```
+For comparison, a 30-year-old first-class woman gets a survival probability of 0.96.
 
 ## How to run
-1. **Train the model** with [titanic-ml-training](https://github.com/endihoti/titanic-ml-training), then copy its `models/` folder into this repo.
+1. The trained model (Random Forest, **81.6% test accuracy**) is already in `models/`. To retrain it, run [titanic-ml-training](https://github.com/endihoti/titanic-ml-training) and copy its `models/` folder here.
 2. **Build and run with Docker:**
    ```bash
    docker build -t titanic-survival-api .
