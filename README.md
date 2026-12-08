@@ -1,11 +1,46 @@
 # Titanic Survival Prediction API
 
-A machine learning API that predicts passenger survival on the Titanic using a Random Forest classifier.
+A Dockerized **FastAPI** service that predicts whether a Titanic passenger would have survived, using a Random Forest model trained in [titanic-ml-training](https://github.com/endihoti/titanic-ml-training).
 
-## Quick Start
+**[titanic-ml-training](https://github.com/endihoti/titanic-ml-training) trains the model → this repo serves it.**
 
-### Run the API locally
+## Features
+- Input validation with **Pydantic** (passenger class, sex, age, family aboard, fare, port)
+- The same feature engineering as in training (family size, title, age and fare groups), so predictions match the trained model
+- Returns the prediction, the survival probability, a confidence level and a readable passenger profile
+- Single and batch prediction endpoints
+- Docker image with a built-in **health check**
 
+## Endpoints
+| Method | Path | Description |
+|---|---|---|
+| GET | `/` | Health status, whether the model is loaded, model accuracy |
+| POST | `/predict` | Predict survival for one passenger |
+| POST | `/predict-batch` | Predict survival for a list of passengers |
+| GET | `/model-info` | Model type, training date, accuracy, features, preprocessing |
+| GET | `/docs` | Interactive Swagger documentation |
+
+## Example
 ```bash
-docker pull yourusername/titanic-survival-api:latest
-docker run -p 8000:8000 yourusername/titanic-survival-api:latest
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"Pclass": 3, "Sex": "male", "Age": 25, "SibSp": 0, "Parch": 0, "Fare": 8.05, "Embarked": "S"}'
+```
+Response fields: `survived` (0/1), `survival_probability`, `prediction_confidence` (High/Medium/Low) and `passenger_profile`.
+
+## How to run
+1. **Train the model** with [titanic-ml-training](https://github.com/endihoti/titanic-ml-training), then copy its `models/` folder into this repo.
+2. **Build and run with Docker:**
+   ```bash
+   docker build -t titanic-survival-api .
+   docker run -p 8000:8000 titanic-survival-api
+   ```
+   Or run it without Docker:
+   ```bash
+   pip install -r requirements.txt
+   uvicorn app:app --reload
+   ```
+3. Open http://localhost:8000/docs to try the API.
+
+## Tools
+Python, FastAPI, Pydantic, Uvicorn, scikit-learn, pandas, joblib, Docker
